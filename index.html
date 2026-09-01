@@ -1,0 +1,2769 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bob API 官方使用指南与开发配置教程 - 支持 Claude Code、Hermes、Openclaw、Cherry Studio 等全生态 AI 模型接入">
+<title>Bob API 教程文档 | 开发者使用与配置指南</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M9 10h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm3 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-6 5h4a1 1 0 0 1 0 2h-4a1 1 0 0 1 0-2z' fill='%23ffffff'/%3E%3C/svg%3E">
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #eff6ff;
+  --primary-border: #bfdbfe;
+  --accent-purple: #8b5cf6;
+  --accent-pink: #ec4899;
+  --accent-emerald: #10b981;
+  --text-main: #0f172a;
+  --text-body: #334155;
+  --text-muted: #64748b;
+  --text-light: #94a3b8;
+  --bg-page: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --border-color: #e2e8f0;
+  --border-subtle: #f1f5f9;
+  --header-height: 60px;
+  --sidebar-width: 290px;
+  --content-max-width: 1040px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.08), 0 4px 8px -4px rgba(0, 0, 0, 0.04);
+  --shadow-glow: 0 0 20px -3px rgba(59, 130, 246, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: var(--text-body);
+  background: #ffffff;
+  font-size: 15px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* 顶部阅读进度条 */
+.reading-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+  z-index: 100;
+  transition: width 0.1s ease-out;
+  box-shadow: 0 0 8px rgba(99, 102, 241, 0.6);
+}
+
+/* 顶部导航栏 */
+.topbar {
+  height: var(--header-height);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  transition: all 0.2s ease;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: #fff;
+  color: var(--text-body);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary-border);
+  transform: scale(1.05);
+}
+
+.sidebar-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease;
+}
+
+.brand-group:hover {
+  transform: translateY(-1px);
+}
+
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-logo::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(60deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%);
+  animation: logoShine 4s infinite;
+}
+
+@keyframes logoShine {
+  0% { transform: translateY(-100%) rotate(45deg); }
+  25%, 100% { transform: translateY(100%) rotate(45deg); }
+}
+
+.brand-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.3px;
+}
+
+.brand-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+}
+
+.doc-status-badge {
+  font-size: 12px;
+  color: var(--text-muted);
+  border-left: 1px solid var(--border-color);
+  padding-left: 12px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 顶部搜索触发按钮 */
+.search-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.search-trigger-btn:hover {
+  background: #ffffff;
+  border-color: var(--primary-border);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.search-shortcut {
+  font-size: 11px;
+  padding: 1px 5px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-light);
+}
+
+.nav-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-body);
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.nav-link-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--primary);
+  border-color: var(--primary-border);
+  transform: translateY(-1px);
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  transition: all 0.2s ease;
+}
+
+.primary-btn:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  transform: translateY(-1px);
+}
+
+/* 主体布局 */
+.layout-container {
+  display: flex;
+  margin-top: var(--header-height);
+  min-height: calc(100vh - var(--header-height));
+  position: relative;
+}
+
+/* 侧边栏 TOC */
+.sidebar {
+  width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width);
+  height: calc(100vh - var(--header-height));
+  position: sticky;
+  top: var(--header-height);
+  overflow-y: auto;
+  padding: 24px 14px 48px 18px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-right: 1px solid var(--border-color);
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 40;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.sidebar-header {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-light);
+  margin-bottom: 14px;
+  padding: 0 8px;
+}
+
+.sidebar-group {
+  margin-bottom: 18px;
+}
+
+.sidebar-group-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.sidebar-group-title svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+}
+
+.toc-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 3px;
+}
+
+.toc-link {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 5px 8px 5px 22px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 2px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.toc-link:hover {
+  color: var(--primary);
+  background: var(--primary-light);
+  padding-left: 25px;
+}
+
+.toc-link.active {
+  color: var(--primary);
+  font-weight: 600;
+  background: var(--primary-light);
+  border-left-color: var(--primary);
+  padding-left: 24px;
+}
+
+/* 主内容区域 */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 36px 64px 140px;
+  display: flex;
+  justify-content: center;
+  background: #ffffff;
+  animation: fadeInContent 0.5s ease-out;
+}
+
+@keyframes fadeInContent {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.article-container {
+  width: 100%;
+  max-width: var(--content-max-width);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+/* Hero 顶部插图与地址卡片 */
+.hero-banner {
+  margin-bottom: 24px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  background: #fff;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hero-banner:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+}
+
+.hero-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* 特性亮点矩阵卡片 */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin: 20px 0 28px;
+}
+
+.feature-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+}
+
+.feature-pill:hover {
+  border-color: var(--primary-border);
+  background: var(--primary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.feature-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex: 0 0 32px;
+}
+
+.feature-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.feature-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feature-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 站点 Base URL 提示卡片 */
+.base-url-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
+  border: 1px solid #bae6fd;
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin: 24px 0 32px;
+  box-shadow: 0 2px 8px rgba(186, 230, 253, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.base-url-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(186, 230, 253, 0.5);
+}
+
+.base-url-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: #0369a1;
+}
+
+.base-url-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.base-url-link {
+  font-family: SFMono-Regular, Consolas, monospace;
+  font-size: 14px;
+  color: #0284c7;
+  font-weight: 700;
+  text-decoration: none;
+  background: #ffffff;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid #7dd3fc;
+  transition: all 0.2s ease;
+}
+
+.base-url-link:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.copy-url-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0369a1;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #7dd3fc;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.copy-url-btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+/* 排版与标题 */
+.doc-heading {
+  color: var(--text-main);
+  font-weight: 700;
+  line-height: 1.4;
+  scroll-margin-top: calc(var(--header-height) + 20px);
+  position: relative;
+}
+
+.doc-heading.level-1 {
+  font-size: 26px;
+  margin: 44px 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-heading.level-1:first-of-type {
+  margin-top: 10px;
+}
+
+.doc-heading.level-2 {
+  font-size: 20px;
+  margin: 36px 0 16px;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-heading.level-3 {
+  font-size: 16.5px;
+  margin: 26px 0 12px;
+  color: #334155;
+}
+
+.doc-heading.level-4 {
+  font-size: 15px;
+  margin: 20px 0 10px;
+  color: #475569;
+}
+
+.heading-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+p, .paragraph-block {
+  margin: 8px 0;
+  color: var(--text-body);
+  line-height: 1.8;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.divider-block {
+  height: 1px;
+  background: var(--border-color);
+  margin: 32px 0;
+}
+
+/* 表格卡片化 */
+.table-wrap {
+  width: 100%;
+  margin: 18px 0 26px;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  background: #ffffff;
+  transition: box-shadow 0.2s ease;
+}
+
+.table-wrap:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.table-wrap th, .table-wrap td {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.table-wrap tr:last-child td {
+  border-bottom: none;
+}
+
+.table-wrap tr:first-child td {
+  background: #f8fafc;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.table-wrap tr:hover td {
+  background-color: #f8fafc;
+}
+
+.table-wrap a {
+  display: inline-block;
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: none;
+  background: var(--primary-light);
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--primary-border);
+  transition: all 0.2s ease;
+}
+
+.table-wrap a:hover {
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+/* 提示块 (Callouts) */
+.callout-block {
+  margin: 18px 0 24px;
+  border-radius: var(--radius-md);
+  padding: 15px 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  background: #fefce8;
+  border: 1px solid #fef08a;
+  border-left: 4px solid #eab308;
+  color: #854d0e;
+  transition: transform 0.2s ease;
+}
+
+.callout-block:hover {
+  transform: translateX(2px);
+}
+
+.callout-block.callout-blue {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  border-left-color: #3b82f6;
+  color: #1e40af;
+}
+
+.callout-block.callout-orange {
+  background: #fff7ed;
+  border-color: #ffedd5;
+  border-left-color: #f97316;
+  color: #9a3412;
+}
+
+.callout-emoji {
+  font-size: 19px;
+  line-height: 1.4;
+  flex: 0 0 auto;
+}
+
+.callout-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 引用块 (Quote) */
+.quote-block {
+  margin: 16px 0 22px;
+  padding: 12px 18px;
+  border-left: 4px solid #cbd5e1;
+  background: var(--bg-subtle);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text-body);
+  font-size: 14.5px;
+  transition: border-color 0.2s ease;
+}
+
+.quote-block:hover {
+  border-left-color: var(--primary);
+}
+
+/* 多系统/语言 Tab 切换组件 */
+.code-tabs-container {
+  margin: 18px 0 24px;
+  border-radius: var(--radius-md);
+  background: #0f172a;
+  box-shadow: var(--shadow-md);
+  border: 1px solid #1e293b;
+  overflow: hidden;
+}
+
+.code-tabs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  padding: 0 12px;
+  height: 42px;
+}
+
+.code-tabs-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.code-tab-btn {
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.code-tab-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.code-tab-btn.active {
+  color: #ffffff;
+  background: #334155;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+/* 代码块深色主题 */
+.code-block {
+  margin: 18px 0 24px;
+  border-radius: var(--radius-md);
+  background: #0f172a;
+  color: #e2e8f0;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  border: 1px solid #1e293b;
+  transition: box-shadow 0.2s ease;
+}
+
+.code-block:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.code-toolbar {
+  height: 40px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  font-size: 12px;
+}
+
+.code-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.code-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.dot-red { background: #ef4444; }
+.dot-yellow { background: #f59e0b; }
+.dot-green { background: #10b981; }
+
+.code-language {
+  font-family: SFMono-Regular, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  margin-left: 8px;
+}
+
+.copy-code {
+  height: 28px;
+  border: 1px solid #475569;
+  background: #334155;
+  color: #f1f5f9;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  border-radius: 5px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.copy-code:hover {
+  background: #475569;
+  border-color: #64748b;
+  color: #ffffff;
+  transform: scale(1.02);
+}
+
+.copy-code.copied {
+  background: #059669;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.copy-code svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.code-block pre, .code-tabs-container pre {
+  margin: 0;
+  padding: 16px 20px;
+  overflow-x: auto;
+  font-family: "JetBrains Mono", "Fira Code", SFMono-Regular, Consolas, Menlo, monospace;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #f8fafc;
+  tab-size: 4;
+}
+
+.code-block code, .code-tabs-container code {
+  font-family: inherit;
+  white-space: pre;
+}
+
+/* 列表样式 */
+.list-block {
+  display: flex;
+  align-items: flex-start;
+  margin: 8px 0;
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+
+.list-marker {
+  width: 20px;
+  flex: 0 0 20px;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.list-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 社区与群二维码卡片网格 */
+.community-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+  margin: 24px 0 32px;
+}
+
+.community-card {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.community-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary-border);
+}
+
+.community-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.community-card-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.community-qr-wrap {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  padding: 6px;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+
+.community-card:hover .community-qr-wrap {
+  transform: scale(1.02);
+}
+
+.community-qr-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* 插图卡片 */
+.doc-image-block {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.doc-image-block img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s ease;
+}
+
+.doc-image-block img:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* FAQ 手风琴交互组件 */
+.faq-accordion-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 20px 0 28px;
+}
+
+.faq-item {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.faq-item:hover {
+  border-color: var(--primary-border);
+}
+
+.faq-header {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+  background: #ffffff;
+  transition: background-color 0.15s ease;
+}
+
+.faq-header:hover {
+  background: var(--bg-subtle);
+}
+
+.faq-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.faq-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.faq-chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.faq-item.open .faq-chevron {
+  transform: rotate(180deg);
+  color: var(--primary);
+}
+
+.faq-body {
+  padding: 0 18px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease;
+  background: #fafbfc;
+  border-top: 1px solid transparent;
+}
+
+.faq-item.open .faq-body {
+  padding: 16px 18px;
+  max-height: 800px;
+  border-top-color: var(--border-color);
+}
+
+/* 全局即时搜索模态框 (Ctrl+K) */
+.search-modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(6px);
+  z-index: 999;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  animation: fadeIn 0.15s ease;
+}
+
+.search-modal-backdrop.active {
+  display: flex;
+}
+
+.search-modal {
+  width: min(580px, 92vw);
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  animation: scaleUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scaleUp { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.search-input-wrap svg {
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  color: var(--text-main);
+  background: transparent;
+}
+
+.search-input::placeholder {
+  color: var(--text-light);
+}
+
+.search-results-list {
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 8px;
+  list-style: none;
+}
+
+.search-result-item {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.12s ease;
+}
+
+.search-result-item:hover, .search-result-item.selected {
+  background: var(--primary-light);
+}
+
+.search-result-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.search-result-section {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.search-modal-footer {
+  padding: 10px 18px;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* 吐司通知 (Toast Notification) */
+.toast-container {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-container.active {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.toast-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-emerald);
+}
+
+/* 浮动控制坞 (Floating Quick Dock) */
+.floating-tools {
+  position: fixed;
+  right: 24px;
+  bottom: 30px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.float-btn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  color: var(--text-body);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+
+.float-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.float-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+.float-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+/* 侧边栏折叠状态 */
+.layout-container.sidebar-collapsed .sidebar {
+  width: 0;
+  transform: translateX(-100%);
+  padding: 0;
+  border-right: none;
+  overflow: hidden;
+}
+
+/* 移动端遮罩 */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(2px);
+  z-index: 35;
+}
+
+/* 响应式适配 */
+@media (max-width: 1024px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: var(--header-height);
+    bottom: 0;
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .layout-container.sidebar-open .sidebar {
+    transform: translateX(0);
+  }
+
+  .layout-container.sidebar-open .sidebar-overlay {
+    display: block;
+  }
+
+  .main-content {
+    padding: 24px 28px 80px;
+  }
+
+  .article-container {
+    padding: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 0 14px;
+  }
+
+  .doc-status-badge {
+    display: none;
+  }
+
+  .brand-badge {
+    display: none;
+  }
+
+  .search-shortcut {
+    display: none;
+  }
+
+  .nav-link-btn span {
+    display: none;
+  }
+
+  .main-content {
+    padding: 16px 16px 60px;
+  }
+
+  .article-container {
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .base-url-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部阅读进度条 -->
+<div class="reading-progress-bar" id="readingProgressBar"></div>
+
+<!-- 顶部导航栏 -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="切换目录导航" title="展开/收起目录">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <a href="https://bob-api.com/" target="_blank" rel="noopener noreferrer" class="brand-group">
+      <div class="brand-logo">B</div>
+      <div class="brand-text">
+        <span class="brand-title">Bob API</span>
+        <span class="brand-badge">教程文档</span>
+      </div>
+    </a>
+    <span class="doc-status-badge">最新更新：08月04日</span>
+  </div>
+  <div class="topbar-right">
+    <!-- 快速搜索按钮 -->
+    <button class="search-trigger-btn" id="searchTriggerBtn" aria-label="搜索文档">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span>搜索...</span>
+      <span class="search-shortcut">Ctrl K</span>
+    </button>
+    <a href="https://bob-api.com/" target="_blank" rel="noopener noreferrer" class="nav-link-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <line x1="10" y1="14" x2="21" y2="3"></line>
+      </svg>
+      <span>官网首页</span>
+    </a>
+    <a href="https://bob-api.com/" target="_blank" rel="noopener noreferrer" class="primary-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+        <polyline points="10 17 15 12 10 7"></polyline>
+        <line x1="15" y1="12" x2="3" y2="12"></line>
+      </svg>
+      <span>控制台 / 登录</span>
+    </a>
+  </div>
+</header>
+
+<div class="layout-container" id="layoutContainer">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- 左侧目录导航 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">目录导航 / Table of Contents</div>
+
+    <!-- 分组 1: 教程总览 -->
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        <span>教程总览</span>
+      </div>
+      <ul class="toc-list">
+        <li><a href="#C5y8dwstzoKhEvxrTbzcyg1tnwh" class="toc-link">👜 爱马仕/Hermes 配置</a></li>
+        <li><a href="#WCOIdXMiMo5bq3x2GCNcrpC4nbf" class="toc-link">🦞 大龙虾配置教程</a></li>
+        <li><a href="#V2iLdbGXaofidMxNvoZch98ynoh" class="toc-link">💻 AI IDE 教程列表</a></li>
+        <li><a href="#GXwvdVx1aoBv51xEefecvH5GnNh" class="toc-link">🍓 Chat Bot 教程列表</a></li>
+        <li><a href="#RVYOdJg7OoTVgbxsavDcjHbonJ8" class="toc-link">⚡ 代码调用手册</a></li>
+        <li><a href="#Hs4kd185qoNI7kx1XZvcQIgLnWb" class="toc-link">🔒 代理配置文档</a></li>
+      </ul>
+    </div>
+
+    <!-- 分组 2: 注册与秘钥 -->
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+        <span>Bob API 注册与配置</span>
+      </div>
+      <ul class="toc-list">
+        <li><a href="#CBbsdGseEoFLhLxXvt2cpAyxnMh" class="toc-link">1. 价格说明 (0.25元=1$)</a></li>
+        <li><a href="#TZpyd4JJwoObNKxJq09ci5XNnve" class="toc-link">2. 注册账号</a></li>
+        <li><a href="#QmjAdKqZeoawisxNhnLc7VOnnVg" class="toc-link">3. 购买额度兑换码</a></li>
+        <li><a href="#XxCadtZk0oqBjIxFNIPcNaFInif" class="toc-link">4. 创建秘钥与令牌</a></li>
+      </ul>
+    </div>
+
+    <!-- 分组 3: Claude Code 插件 -->
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+        <span>Claude Code 插件教程</span>
+      </div>
+      <ul class="toc-list">
+        <li><a href="#CUIVd5ADkoTaSJxvnnLc7jaxnib" class="toc-link">5. 安装插件</a></li>
+        <li><a href="#NTqSdEhPfopEUqxpWcDcAMiln5e" class="toc-link">6. 打开配置文件</a></li>
+        <li><a href="#XlPzd1dd7oUefDx1y5mcN1QRnch" class="toc-link">7. 配置参数与密钥</a></li>
+        <li><a href="#WqCadxpE7oH9Z0x2FphcooBonXe" class="toc-link">8. 启动与使用插件</a></li>
+      </ul>
+    </div>
+
+    <!-- 分组 4: Claude Code CLI -->
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        <span>Claude Code CLI 安装</span>
+      </div>
+      <ul class="toc-list">
+        <li><a href="#SChRdexVBoTp9KxWm0Hc1jtGnPd" class="toc-link">CLI 安装流程</a></li>
+        <li><a href="#AjvNdIxVIoAdVMxcKOecVsAanmb" class="toc-link">编辑 settings.json</a></li>
+        <li><a href="#Apo2dKZhjol2svx7yuPc1bAlnYc" class="toc-link">工作区级配置</a></li>
+        <li><a href="#Q7xqd0AutobRl3xkEjPc42jxnbc" class="toc-link">命令行 CLI 常用参考</a></li>
+        <li><a href="#Cp0DdoXpZo0Racx14I6c8sy3nKg" class="toc-link">太极AI / LiteLLM 代理</a></li>
+      </ul>
+    </div>
+
+    <!-- 分组 5: FAQ 与问题排查 -->
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        <span>常见问题 FAQ</span>
+      </div>
+      <ul class="toc-list">
+        <li><a href="#A8aBdZPPVofCa2xoi1wcO3r0nGh" class="toc-link">高频问题速览</a></li>
+        <li><a href="#KFmCdVoj1oJEoUxo7QvcIdFknbb" class="toc-link">Q1: 认证失败排查</a></li>
+        <li><a href="#LMWrdPWKJoishDxS50WcjUKrnBh" class="toc-link">Q2: 连接超时排查</a></li>
+        <li><a href="#TZ9ydsi22oJ6f3xHXD7cvV31nG0" class="toc-link">Q3: 环境变量不生效</a></li>
+        <li><a href="#FaNGdU9lIoPSjVxHNbjc8LWgnWb" class="toc-link">Q4: 找不到 claude 命令</a></li>
+        <li><a href="#MNTPdSJCOo7fJexIzY8cAmNPnVe" class="toc-link">总结速查表 (3步快速开始)</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- 正文主内容 -->
+  <main class="main-content">
+    <article class="article-container">
+
+      <!-- Hero Banner -->
+      <div class="hero-banner">
+        <img src="assets/doc-image-2.png" alt="Bob API - AI 全生态解决方案">
+        <div class="hero-meta-bar">
+          <span>🎯 Bob API - 你的 AI 大模型中转与全生态解决方案</span>
+          <span>⚡ 高速稳定 · 超低费率</span>
+        </div>
+      </div>
+
+      <!-- 特性矩阵徽章卡片 -->
+      <div class="features-grid">
+        <div class="feature-pill">
+          <div class="feature-icon">🪙</div>
+          <div class="feature-info">
+            <span class="feature-title">0.25元 = 1 美金</span>
+            <span class="feature-desc">永久低价 · 无私加倍率</span>
+          </div>
+        </div>
+        <div class="feature-pill">
+          <div class="feature-icon">🚀</div>
+          <div class="feature-info">
+            <span class="feature-title">100% 满血保真</span>
+            <span class="feature-desc">同步官方 Claude / GPT</span>
+          </div>
+        </div>
+        <div class="feature-pill">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-info">
+            <span class="feature-title">高并发稳定</span>
+            <span class="feature-desc">不限速 · 不限流接入</span>
+          </div>
+        </div>
+        <div class="feature-pill">
+          <div class="feature-icon">⚙️</div>
+          <div class="feature-info">
+            <span class="feature-title">多生态支持</span>
+            <span class="feature-desc">CC Switch / CLI / IDE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 站点 Base URL 提示卡片 -->
+      <div class="base-url-card">
+        <div class="base-url-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+          <span>站点地址（Base_url 也是此地址）：</span>
+        </div>
+        <div class="base-url-right">
+          <a href="https://bob-api.com/" target="_blank" rel="noopener noreferrer" class="base-url-link">https://bob-api.com/</a>
+          <button class="copy-url-btn" id="copyBaseUrlBtn" title="复制 Base URL">
+            <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 章节 1: 教程 -->
+      <h1 id="C5y8dwstzoKhEvxrTbzcyg1tnwh" class="doc-heading level-1">
+        <span>📖 教程总览</span>
+      </h1>
+
+      <p><strong>👜 爱马仕 / Hermes 配置</strong></p>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width:28%"><col style="width:36%"><col style="width:36%"></colgroup>
+          <tbody>
+            <tr>
+              <td>👜 爱马仕/Hermes API 配置</td>
+              <td>Hermes 配置 Bob API 配置教程</td>
+              <td><a href="https://my.feishu.cn/wiki/FKu5wnOTUiAPHhkII3kcoFVInQd" target="_blank" rel="noopener noreferrer">BobAPI Hermes 教程</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>Claude 桌面端接第三方服务商教程（<a href="https://bob-api.com/" target="_blank" rel="noopener noreferrer">https://bob-api.com/</a>）</strong></p>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width:28%"><col style="width:36%"><col style="width:36%"></colgroup>
+          <tbody>
+            <tr>
+              <td>Claude 桌面端接第三方服务商教程</td>
+              <td>Claude 桌面端接第三方服务商教程</td>
+              <td><a href="https://ocnn0zopncvq.feishu.cn/wiki/GFI4wsktOitXLIk3opkcKV8Vn8e" target="_blank" rel="noopener noreferrer">Claude 桌面端接第三方服务商教程</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 大龙虾配置 -->
+      <h2 id="WCOIdXMiMo5bq3x2GCNcrpC4nbf" class="doc-heading level-2">
+        <span>🦞 大龙虾配置教程</span>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width:28%"><col style="width:34%"><col style="width:38%"></colgroup>
+          <tbody>
+            <tr>
+              <td>【🦞 Openclaw / 龙虾配置 🦞】</td>
+              <td>大龙虾 / Openclaw API 配置<br><small style="color:var(--text-muted)">【支持 Mac / Linux / Windows】</small></td>
+              <td><a href="https://my.feishu.cn/wiki/ZkqZwWrxGi4GoNkXr4ZcEZDynmb?from=from_copylink" target="_blank" rel="noopener noreferrer">Clawdbot/Moltbot/openclaw 第三方大模型 API 配置</a></td>
+            </tr>
+            <tr>
+              <td>【🦞 小白专用龙虾教程 🦞】</td>
+              <td><a href="https://my.feishu.cn/wiki/BkVYwyWkuiCOFekCZ4YciNVHngf" target="_blank" rel="noopener noreferrer">纯新手小白看这里配置</a> →<br><small style="color:var(--text-muted)">【Mac，Linux，Windows 通用】</small></td>
+              <td><a href="https://my.feishu.cn/wiki/BkVYwyWkuiCOFekCZ4YciNVHngf" target="_blank" rel="noopener noreferrer">【快速开始】使用配置使用GLM5 模型使用Openclaw</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- AI IDE 教程列表 -->
+      <h2 id="V2iLdbGXaofidMxNvoZch98ynoh" class="doc-heading level-2">
+        <span>💻 AI IDE 教程列表</span>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width:28%"><col style="width:36%"><col style="width:36%"></colgroup>
+          <tbody>
+            <tr>
+              <td>【小白推荐】CC Switch 配置</td>
+              <td>使用 CC Switch 配置 API<br><small style="color:var(--text-muted)">配置 Claude，kimi，glm，minimax 等</small></td>
+              <td><a href="https://my.feishu.cn/wiki/QDm7wGCF0ilTSCkloAscl91Cn4f" target="_blank" rel="noopener noreferrer">使用 CC Switch 配置 Claude Code</a></td>
+            </tr>
+            <tr>
+              <td>Chatgpt（原名codex）配置参考文档</td>
+              <td>在 Chatgpt（原名codex）中配置 gpt 5.5</td>
+              <td><a href="https://my.feishu.cn/wiki/CQVAwNP2TivLmHkrVS9ca773nKd?from=from_copylink" target="_blank" rel="noopener noreferrer">Chatgpt（原名codex）配置教程</a></td>
+            </tr>
+            <tr>
+              <td>OpenCode 配置</td>
+              <td>在 open code 中配置 ClaudeCode<br><small style="color:var(--text-muted)">【Claude 禁止了 Opencode】</small></td>
+              <td><a href="https://my.feishu.cn/wiki/FSs8wXX8biMzUekdcHlc6pVZn4e" target="_blank" rel="noopener noreferrer">Opencode 配置</a></td>
+            </tr>
+            <tr>
+              <td>【Claude Code Router】</td>
+              <td>Claude Code Router 配置 ClaudeCode</td>
+              <td><a href="https://my.feishu.cn/wiki/KUbyw1Yh5ig2Spkoe4ycG57unnf" target="_blank" rel="noopener noreferrer">Claude Code Router 配置流程</a></td>
+            </tr>
+            <tr>
+              <td>【Claude Code 配置】</td>
+              <td>配置 Claude Code</td>
+              <td><span style="color:var(--text-muted); font-size:13px;">【本文档详细说明】</span></td>
+            </tr>
+            <tr>
+              <td>【Claude Code 配置】</td>
+              <td>使用 Claude Code 配置第三方大模型（支持【Claude Code】【DeepSeek】【GLM】【MiniMax】）</td>
+              <td><a href="https://my.feishu.cn/wiki/D9HNwPYk0ik4BjkjByecyF2Wnje?from=from_copylink" target="_blank" rel="noopener noreferrer">Claude Code 使用第三方模型教程</a></td>
+            </tr>
+            <tr>
+              <td>Roo Code 教程</td>
+              <td>在 Roo Code 中配置 Claude Code</td>
+              <td><a href="https://my.feishu.cn/wiki/VE4IwMbJHi1Zc7kASL6cJ5fAnih" target="_blank" rel="noopener noreferrer">Roo Code 配置 Claude</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Chat Bot 教程列表 -->
+      <h2 id="GXwvdVx1aoBv51xEefecvH5GnNh" class="doc-heading level-2">
+        <span>🍓 Chat Bot 教程列表</span>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width:28%"><col style="width:36%"><col style="width:36%"></colgroup>
+          <tbody>
+            <tr>
+              <td>【🍓 Cherry Studio 配置 🍓】</td>
+              <td>Cherry Studio 配置 Bob API</td>
+              <td><a href="https://my.feishu.cn/wiki/JsVgwwpaJiaEwGkE3E9cNhFRnPc?from=from_copylink" target="_blank" rel="noopener noreferrer">Cherry Studio 配置</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 代码调用 -->
+      <h2 id="RVYOdJg7OoTVgbxsavDcjHbonJ8" class="doc-heading level-2">
+        <span>⚡ 代码调用</span>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width:28%"><col style="width:36%"><col style="width:36%"></colgroup>
+          <tbody>
+            <tr>
+              <td>使用代码调用 API 【Chat】</td>
+              <td>GPT，Claude，Gemini 等模型代码调用</td>
+              <td><a href="https://my.feishu.cn/wiki/MI7SwG0hqipIpXkNjfDc38QanUd" target="_blank" rel="noopener noreferrer">代码使用 BobAPI</a></td>
+            </tr>
+            <tr>
+              <td>使用代码生成图片</td>
+              <td>【🍌 NanoBanana 生图 🍌】</td>
+              <td><a href="https://my.feishu.cn/wiki/IdwDw2zc5ic6PHkgY6achScLnof?from=from_copylink" target="_blank" rel="noopener noreferrer">Nano banana 请求示例</a></td>
+            </tr>
+            <tr>
+              <td>【企业对接】通过令牌查询</td>
+              <td>通过令牌查询使用日志和令牌余额</td>
+              <td><a href="https://my.feishu.cn/wiki/KJuywCtMSib1hckYlQTcgbFMnfe" target="_blank" rel="noopener noreferrer">通过令牌查询使用日志和令牌余额</a></td>
+            </tr>
+            <tr>
+              <td>Seedance 2.0 调用手册</td>
+              <td>通过 API 调用 seedance 2</td>
+              <td><a href="https://my.feishu.cn/wiki/KIi2wYOaVi0Ai3krxhhc7vDEnGg?renamingWikiNode=false" target="_blank" rel="noopener noreferrer">Seedance 2.0 API 调用手册</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 代理文档 -->
+      <h2 id="Hs4kd185qoNI7kx1XZvcQIgLnWb" class="doc-heading level-2">
+        <span>🔒 代理文档【需要申请权限】</span>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width:28%"><col style="width:40%"><col style="width:32%"></colgroup>
+          <tbody>
+            <tr>
+              <td>代理配置 NewAPI 指导手册</td>
+              <td>代理配置 NewAPI 时，配置信息参考【该文档需要申请权限】</td>
+              <td><a href="https://my.feishu.cn/wiki/QJzKwb5lYibilZkv4nscEWtKnYg" target="_blank" rel="noopener noreferrer">代理配置文档</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="divider-block"></div>
+
+      <!-- 章节 2: Bob API 注册与配置 -->
+      <h1 id="CBbsdGseEoFLhLxXvt2cpAyxnMh" class="doc-heading level-1">
+        <span>💳 Bob API 注册与配置</span>
+      </h1>
+
+      <div class="callout-block callout-orange">
+        <span class="callout-emoji">💮</span>
+        <div class="callout-content">
+          <strong>站点地址：</strong><a href="https://bob-api.com/" target="_blank" rel="noopener noreferrer" style="font-weight:600">https://bob-api.com/</a>
+        </div>
+      </div>
+
+      <!-- 交流群与社区 -->
+      <div class="community-grid">
+        <div class="community-card">
+          <div class="community-card-title">官方 QQ 交流群</div>
+          <div class="community-card-sub">（已升级为 3000 人大群）</div>
+          <div class="community-qr-wrap">
+            <img src="assets/doc-image-81.png" alt="官方 QQ 交流群二维码">
+          </div>
+        </div>
+        <div class="community-card">
+          <div class="community-card-title">官方交流群</div>
+          <div class="community-card-sub">扫码即可加入技术交流群</div>
+          <div class="community-qr-wrap">
+            <img src="assets/doc-image-84.png" alt="官方交流群二维码">
+          </div>
+        </div>
+      </div>
+
+      <h2 id="I0xHdwHCKomIBUxNfXzc4AfJnEd" class="doc-heading level-2">
+        <span class="heading-order">1</span>
+        <span>价格说明</span>
+      </h2>
+      <blockquote class="quote-block" style="font-size:18px; font-weight:600; color:#dc2626;">
+        充值倍率：0.25 元 = 1 美金
+      </blockquote>
+
+      <h2 id="TZpyd4JJwoObNKxJq09ci5XNnve" class="doc-heading level-2">
+        <span class="heading-order">2</span>
+        <span>注册账号</span>
+      </h2>
+      <p>访问官网 <a href="https://bob-api.com/" target="_blank" rel="noopener noreferrer">https://bob-api.com/</a> 点击右上角进行注册与登录。</p>
+
+      <h2 id="QmjAdKqZeoawisxNhnLc7VOnnVg" class="doc-heading level-2">
+        <span class="heading-order">3</span>
+        <span>购买额度兑换码</span>
+      </h2>
+      <div class="callout-block callout-orange">
+        <span class="callout-emoji">💮</span>
+        <div class="callout-content">
+          <strong>小范围圈子使用，永远保持超低价：</strong> 0.25 元 = 1 美金，无倍率，不限速，不限流。
+        </div>
+      </div>
+      <blockquote class="quote-block">
+        进入官网【钱包管理】→ 点击【兑换码充值】完成额度购买与兑换。
+      </blockquote>
+
+      <h2 id="XxCadtZk0oqBjIxFNIPcNaFInif" class="doc-heading level-2">
+        <span class="heading-order">4</span>
+        <span>创建秘钥与令牌</span>
+      </h2>
+
+      <h3 id="AaBWdBYNaopUh3xI65mcjvM3nyf" class="doc-heading level-3">
+        <span>4.1 添加令牌</span>
+      </h3>
+      <div class="doc-image-block">
+        <img src="assets/doc-image-99.png" alt="Bob API 添加令牌截图" style="width:min(820px, 100%)">
+      </div>
+
+      <h3 id="CNSIdCm2coM6sSxHjDzcMrrJnub" class="doc-heading level-3">
+        <span>4.2 创建 API Key（令牌），选择分组</span>
+      </h3>
+      <blockquote class="quote-block">
+        第一次使用，选择分组倍率较低的分组即可。<br>
+        <strong>分组倍率解释：</strong>1 倍计算方式为 = 实际使用的 token 费用（Claude 官方计费） * 分组倍率。<br>
+        分组倍率越高，渠道越稳定，同时价格也越贵，平台会持续询盘优质低价分组分享给大家。
+      </blockquote>
+
+      <div class="divider-block"></div>
+
+      <!-- 章节 3: Claude Code 插件 -->
+      <h1 id="UEL5dBttMoY8EOxPJ0ncMmFMnRg" class="doc-heading level-1">
+        <span>🧩 Claude Code 插件【VS Code / Cursor / Antigravity 可用】</span>
+      </h1>
+
+      <h2 id="CUIVd5ADkoTaSJxvnnLc7jaxnib" class="doc-heading level-2">
+        <span class="heading-order">5</span>
+        <span>安装 Claude Code for VS Code</span>
+      </h2>
+      <div class="doc-image-block">
+        <img src="assets/doc-image-108.png" alt="安装 Claude Code 插件截图" style="width:min(675px, 100%)">
+      </div>
+
+      <div class="callout-block callout-orange">
+        <span class="callout-emoji">😍</span>
+        <div class="callout-content">
+          <strong>【推荐使用 CC Switch】</strong>推荐使用 CC Switch 进行 API 配置，可以极大简化下列配置流程。
+        </div>
+      </div>
+      <blockquote class="quote-block">
+        CC Switch 配置文档：<br>
+        <a href="https://my.feishu.cn/wiki/QDm7wGCF0ilTSCkloAscl91Cn4f" target="_blank" rel="noopener noreferrer">使用 CC Switch 配置 Claude Code</a><br>
+        <span style="color:#e11d48; font-weight:500;">===== 记得先打开【应用到 Claude Code 插件】 =====</span>
+      </blockquote>
+
+      <h2 id="NTqSdEhPfopEUqxpWcDcAMiln5e" class="doc-heading level-2">
+        <span class="heading-order">6</span>
+        <span>打开配置文件</span>
+      </h2>
+      <div class="doc-image-block">
+        <img src="assets/doc-image-116.png" alt="打开配置文件截图" style="width:min(820px, 100%)">
+      </div>
+
+      <h2 id="XlPzd1dd7oUefDx1y5mcN1QRnch" class="doc-heading level-2">
+        <span class="heading-order">7</span>
+        <span>配置 Claude Code 参数</span>
+      </h2>
+      <blockquote class="quote-block">
+        在设置中填入以下参数，配置完成后记得保存：
+      </blockquote>
+
+      <section class="code-block">
+        <div class="code-toolbar">
+          <div class="code-dots">
+            <span class="code-dot dot-red"></span>
+            <span class="code-dot dot-yellow"></span>
+            <span class="code-dot dot-green"></span>
+            <span class="code-language">JSON</span>
+          </div>
+          <button class="copy-code" type="button" aria-label="复制代码">
+            <svg viewBox="0 0 20 20"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制代码</span>
+          </button>
+        </div>
+<pre><code>{
+    "claudeCode.allowDangerouslySkipPermissions": true,
+    "claudeCode.environmentVariables": [
+        {
+            "name": "ANTHROPIC_AUTH_TOKEN",
+            "value": "你的API秘钥，在令牌管理中生成，开头为sk-xxxx"
+        },
+        {
+            "name": "ANTHROPIC_BASE_URL",
+            "value": "https://bob-api.com/"
+        },
+        {
+            "name": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+            "value": "1"
+        }
+    ],
+    "claudeCode.preferredLocation": "panel",
+    "claudeCode.initialPermissionMode": "bypassPermissions",
+    "claudeCode.selectedModel": "claude-haiku-4-5-20251001"
+}</code></pre>
+      </section>
+
+      <h2 id="WqCadxpE7oH9Z0x2FphcooBonXe" class="doc-heading level-2">
+        <span class="heading-order">8</span>
+        <span>重启 Cursor / VS Code 并启动 Claude Code 插件</span>
+      </h2>
+
+      <h3 id="Vq3zdQwcRop7u7x9m7TcNLt1n4m" class="doc-heading level-3">
+        <span>打开方式 1</span>
+      </h3>
+      <blockquote class="quote-block">
+        快捷键 <code>Ctrl+Shift+P</code> (macOS: <code>Cmd+Shift+P</code>) → 输入 <code>Claude code:open in new tab</code>
+      </blockquote>
+
+      <h3 id="BDl4dYMAzojZE2xccvfcM8lCnmb" class="doc-heading level-3">
+        <span>打开方式 2</span>
+      </h3>
+      <blockquote class="quote-block">
+        点击编辑器 IDE 工作区右上角的 <code>...</code>（注意：一定要先打开项目并打开任意一个文件），点击 <code>Claude Code :open</code>。
+      </blockquote>
+
+      <div class="divider-block"></div>
+
+      <!-- 章节 4: Claude Code CLI 安装 -->
+      <h1 id="SCYqdssTNoqj75xWBHDc2lhgnYg" class="doc-heading level-1">
+        <span>💻 Claude Code CLI 安装与深度配置</span>
+      </h1>
+
+      <h2 id="SChRdexVBoTp9KxWm0Hc1jtGnPd" class="doc-heading level-2">
+        <span>安装 Claude Code CLI</span>
+      </h2>
+
+      <h3 id="Z5Uldy9uzoxP6axmxa1c3uicnce" class="doc-heading level-3">
+        <span>步骤 1：安装 Git for Windows</span>
+      </h3>
+      <p>前往 <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">https://git-scm.com/downloads/win</a> 下载并安装 Git for Windows，安装时保持默认选项即可。</p>
+
+      <h3 id="WtBDdNEaIotyNexI9PlcQ93ansh" class="doc-heading level-3">
+        <span>步骤 2：运行安装命令</span>
+      </h3>
+      <p>打开终端运行对应平台的安装脚本：</p>
+
+      <!-- 多系统 Tab 切换代码块 -->
+      <div class="code-tabs-container">
+        <div class="code-tabs-header">
+          <div class="code-tabs-nav">
+            <button class="code-tab-btn active" data-tab-group="install" data-tab-target="pwsh">PowerShell (Win)</button>
+            <button class="code-tab-btn" data-tab-group="install" data-tab-target="cmd">CMD (Win)</button>
+            <button class="code-tab-btn" data-tab-group="install" data-tab-target="bash">Linux / macOS</button>
+          </div>
+          <button class="copy-code" type="button" aria-label="复制代码">
+            <svg viewBox="0 0 20 20"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制代码</span>
+          </button>
+        </div>
+        <div class="tab-pane active" data-tab-group="install" data-tab-name="pwsh">
+<pre><code>irm https://claude.ai/install.ps1 | iex</code></pre>
+        </div>
+        <div class="tab-pane" data-tab-group="install" data-tab-name="cmd">
+<pre><code>curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd</code></pre>
+        </div>
+        <div class="tab-pane" data-tab-group="install" data-tab-name="bash">
+<pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+        </div>
+      </div>
+      <blockquote class="quote-block">💡 不需要以管理员身份运行 PowerShell。</blockquote>
+
+      <h3 id="ZGwedHvEcoay23xsDwVcF6M0nLd" class="doc-heading level-3">
+        <span>步骤 3：验证安装</span>
+      </h3>
+      <p>安装完成后，在终端中运行：</p>
+      <section class="code-block">
+        <div class="code-toolbar">
+          <div class="code-dots">
+            <span class="code-dot dot-red"></span>
+            <span class="code-dot dot-yellow"></span>
+            <span class="code-dot dot-green"></span>
+            <span class="code-language">Bash</span>
+          </div>
+          <button class="copy-code" type="button" aria-label="复制代码">
+            <svg viewBox="0 0 20 20"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制代码</span>
+          </button>
+        </div>
+<pre><code>claude --version
+claude doctor</code></pre>
+      </section>
+
+      <!-- 编辑 settings.json -->
+      <h2 id="AjvNdIxVIoAdVMxcKOecVsAanmb" class="doc-heading level-2">
+        <span>编辑 settings.json（推荐，更直观）</span>
+      </h2>
+      <p>按 <code>Ctrl+Shift+P</code>（Windows/Linux）或 <code>Cmd+Shift+P</code>（macOS），输入 <code>Preferences: Open User Settings (JSON)</code></p>
+      <p>或直接编辑系统文件路径：</p>
+      <div class="list-block"><span class="list-marker">•</span><div class="list-content"><strong>Windows</strong>: <code>%APPDATA%\Code\User\settings.json</code></div></div>
+      <div class="list-block"><span class="list-marker">•</span><div class="list-content"><strong>macOS</strong>: <code>~/Library/Application Support/Code/User/settings.json</code></div></div>
+      <div class="list-block"><span class="list-marker">•</span><div class="list-content"><strong>Linux</strong>: <code>~/.config/Code/User/settings.json</code></div></div>
+
+      <p>在 JSON 文件中添加以下配置：</p>
+      <section class="code-block">
+        <div class="code-toolbar">
+          <div class="code-dots">
+            <span class="code-dot dot-red"></span>
+            <span class="code-dot dot-yellow"></span>
+            <span class="code-dot dot-green"></span>
+            <span class="code-language">JSON</span>
+          </div>
+          <button class="copy-code" type="button" aria-label="复制代码">
+            <svg viewBox="0 0 20 20"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制代码</span>
+          </button>
+        </div>
+<pre><code>{
+    "claudeCode.allowDangerouslySkipPermissions": true,
+    "claudeCode.environmentVariables": [
+        {
+            "name": "ANTHROPIC_AUTH_TOKEN",
+            "value": "sk-xxxx-taiji"
+        },
+        {
+            "name": "ANTHROPIC_BASE_URL",
+            "value": "https://bob-api.com/"
+        },
+        {
+            "name": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+            "value": "1"
+        }
+    ],
+    "claudeCode.preferredLocation": "panel",
+    "claudeCode.initialPermissionMode": "bypassPermissions",
+    "claudeCode.selectedModel": "claude-haiku-4-5-20251001"
+}</code></pre>
+      </section>
+      <p>保存文件后立即生效。</p>
+
+      <!-- 工作区级配置 -->
+      <h2 id="Apo2dKZhjol2svx7yuPc1bAlnYc" class="doc-heading level-2">
+        <span>工作区级配置（推荐用于项目特定配置）</span>
+      </h2>
+      <p>在项目根目录创建 <code>.vscode/settings.json</code>：</p>
+
+      <div class="code-tabs-container">
+        <div class="code-tabs-header">
+          <div class="code-tabs-nav">
+            <button class="code-tab-btn active" data-tab-group="workspace" data-tab-target="ws-bash">Linux / macOS (Bash)</button>
+            <button class="code-tab-btn" data-tab-group="workspace" data-tab-target="ws-pwsh">Windows (PowerShell)</button>
+          </div>
+          <button class="copy-code" type="button" aria-label="复制代码">
+            <svg viewBox="0 0 20 20"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制代码</span>
+          </button>
+        </div>
+        <div class="tab-pane active" data-tab-group="workspace" data-tab-name="ws-bash">
+<pre><code>mkdir -p .vscode
+cat > .vscode/settings.json << 'EOF'
+{
+    "claudeCode.allowDangerouslySkipPermissions": true,
+    "claudeCode.environmentVariables": [
+        {
+            "name": "ANTHROPIC_AUTH_TOKEN",
+            "value": "sk-xxxx-taiji"
+        },
+        {
+            "name": "ANTHROPIC_BASE_URL",
+            "value": "https://bob-api.com/"
+        },
+        {
+            "name": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+            "value": "1"
+        }
+    ],
+    "claudeCode.preferredLocation": "panel",
+    "claudeCode.initialPermissionMode": "bypassPermissions",
+    "claudeCode.selectedModel": "claude-haiku-4-5-20251001"
+}
+EOF</code></pre>
+        </div>
+        <div class="tab-pane" data-tab-group="workspace" data-tab-name="ws-pwsh">
+<pre><code>mkdir -Force .vscode | Out-Null
+@'
+{
+    "claudeCode.allowDangerouslySkipPermissions": true,
+    "claudeCode.environmentVariables": [
+        {
+            "name": "ANTHROPIC_AUTH_TOKEN",
+            "value": "sk-xxxx-taiji"
+        },
+        {
+            "name": "ANTHROPIC_BASE_URL",
+            "value": "https://bob-api.com/"
+        },
+        {
+            "name": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+            "value": "1"
+        }
+    ],
+    "claudeCode.preferredLocation": "panel",
+    "claudeCode.initialPermissionMode": "bypassPermissions",
+    "claudeCode.selectedModel": "claude-haiku-4-5-20251001"
+}
+'@ | Out-File .vscode/settings.json -Encoding utf8</code></pre>
+        </div>
+      </div>
+      <p>打开项目文件夹时，VS Code 会自动加载此工作区配置。</p>
+
+      <!-- 启动 Claude Code -->
+      <h3 id="QQGndfTHwoUDwexiqc0cghthnlb" class="doc-heading level-3">
+        <span>启动 Claude Code</span>
+      </h3>
+
+      <h4 id="Bj2jdK49Bo2puBx9awdcd9rXnLV" class="doc-heading level-4">
+        <span>方法一：使用 Spark 图标（最简单）</span>
+      </h4>
+      <div class="list-block"><span class="list-marker">1.</span><div class="list-content">打开任意项目文件夹</div></div>
+      <div class="list-block"><span class="list-marker">2.</span><div class="list-content">在左侧活动栏找到 <strong>Spark 图标</strong> (⚡ Claude Code)</div></div>
+      <div class="list-block"><span class="list-marker">3.</span><div class="list-content">点击进入 Claude Code Panel</div></div>
+
+      <h4 id="N6kQdxHt4oB3wbxnkotcCPW6nOb" class="doc-heading level-4">
+        <span>方法二：在集成终端中使用</span>
+      </h4>
+      <div class="list-block"><span class="list-marker">1.</span><div class="list-content">打开 VS Code 集成终端：<code>Ctrl+`</code>（反引号）</div></div>
+      <div class="list-block"><span class="list-marker">2.</span><div class="list-content">运行启动命令：</div></div>
+      <section class="code-block">
+        <div class="code-toolbar">
+          <div class="code-dots">
+            <span class="code-dot dot-red"></span>
+            <span class="code-dot dot-yellow"></span>
+            <span class="code-dot dot-green"></span>
+            <span class="code-language">Bash</span>
+          </div>
+          <button class="copy-code" type="button" aria-label="复制代码">
+            <svg viewBox="0 0 20 20"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制代码</span>
+          </button>
+        </div>
+<pre><code>claude</code></pre>
+      </section>
+
+      <h4 id="MyfPdyFSaoGVfyxjEzScqM5Nn1d" class="doc-heading level-4">
+        <span>方法三：快捷命令</span>
+      </h4>
+      <p>按 <code>Ctrl+Shift+P</code>（Windows/Linux）或 <code>Cmd+Shift+P</code>（macOS）打开命令面板，搜索相关命令：</p>
+      <section class="code-block">
+        <div class="code-toolbar">
+          <div class="code-dots">
+            <span class="code-dot dot-red"></span>
+            <span class="code-dot dot-yellow"></span>
+            <span class="code-dot dot-green"></span>
+            <span class="code-language">Plain Text</span>
+          </div>
+          <button class="copy-code" type="button" aria-label="复制代码">
+            <svg viewBox="0 0 20 20"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制代码</span>
+          </button>
+        </div>
+<pre><code>Claude Code: Start Claude Code
+Claude Code: Toggle Terminal
+Claude Code: Clear Context</code></pre>
+      </section>
+
+      <!-- 命令行 CLI 使用 -->
+      <h2 id="Q7xqd0AutobRl3xkEjPc42jxnbc" class="doc-heading level-2">
+        <span>命令行 CLI 使用</span>
+      </h2>
+
+      <h3 id="LDsgdo1qroRyFgxjAByc4spnnSh" class="doc-heading level-3">
+        <span>CLI 基本交互与快捷请求</span>
+      </h3>
+
+      <section class="code-block">
+        <div class="code-toolbar">
+          <div class="code-dots">
+            <span class="code-dot dot-red"></span>
+            <span class="code-dot dot-yellow"></span>
+            <span class="code-dot dot-green"></span>
+            <span class="code-language">Bash</span>
+          </div>
+          <button class="copy-code" type="button" aria-label="复制代码">
+            <svg viewBox="0 0 20 20"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制代码</span>
+          </button>
+        </div>
+<pre><code># 启动交互式
+claude
+
+# 单次请求
+claude -p "分析当前目录的代码结构"
+
+# 临时指定 API 参数启动 (Linux/macOS)
+ANTHROPIC_BASE_URL=https://bob-api.com/ ANTHROPIC_AUTH_TOKEN=sk-xxxx-taiji claude</code></pre>
+      </section>
+
+      <h3 id="XxEqdBs1iofXKYxx0cKcquxnnSg" class="doc-heading level-3">
+        <span>常用 CLI 命令参考</span>
+      </h3>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup>
+          <tbody>
+            <tr>
+              <td><strong>命令</strong></td>
+              <td><strong>说明</strong></td>
+              <td><strong>示例</strong></td>
+            </tr>
+            <tr>
+              <td><code>claude</code></td>
+              <td>启动交互式模式</td>
+              <td><code>claude</code></td>
+            </tr>
+            <tr>
+              <td><code>claude -p "prompt"</code></td>
+              <td>单次请求</td>
+              <td><code>claude -p "fix this bug"</code></td>
+            </tr>
+            <tr>
+              <td><code>claude init</code></td>
+              <td>初始化项目配置</td>
+              <td><code>claude init</code></td>
+            </tr>
+            <tr>
+              <td><code>claude settings</code></td>
+              <td>查看/编辑当前设置</td>
+              <td><code>claude settings</code></td>
+            </tr>
+            <tr>
+              <td><code>claude doctor</code></td>
+              <td>诊断环境和配置问题</td>
+              <td><code>claude doctor</code></td>
+            </tr>
+            <tr>
+              <td><code>claude --version</code></td>
+              <td>显示 CLI 版本</td>
+              <td><code>claude --version</code></td>
+            </tr>
+            <tr>
+              <td><code>claude --help</code></td>
+              <td>显示完整帮助</td>
+              <td><code>claude --help</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- API 中转站代理配置 -->
+      <h2 id="Cp0DdoXpZo0Racx14I6c8sy3nKg" class="doc-heading level-2">
+        <span>API 中转站代理配置</span>
+      </h2>
+
+      <h3 id="GfVSdXZ0Bolwc7xfR2sc82SlnSe" class="doc-heading level-3">
+        <span>太极 AI (Taiji AI) 配置</span>
+      </h3>
+
+      <div class="list-block"><span class="list-marker">1.</span><div class="list-content">访问 <a href="https://bob-api.com/" target="_blank" rel="noopener noreferrer">https://bob-api.com/</a> 并登录账户</div></div>
+      <div class="list-block"><span class="list-marker">2.</span><div class="list-content">进入 "令牌管理" 点击 "生成新令牌" 并复制生成的 <code>sk-</code> 密钥</div></div>
+
+      <div class="code-tabs-container">
+        <div class="code-tabs-header">
+          <div class="code-tabs-nav">
+            <button class="code-tab-btn active" data-tab-group="taiji" data-tab-target="taiji-pwsh">Windows (PowerShell)</button>
+            <button class="code-tab-btn" data-tab-group="taiji" data-tab-target="taiji-bash">Linux / macOS (Bash)</button>
+          </div>
+          <button class="copy-code" type="button" aria-label="复制代码">
+            <svg viewBox="0 0 20 20"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制代码</span>
+          </button>
+        </div>
+        <div class="tab-pane active" data-tab-group="taiji" data-tab-name="taiji-pwsh">
+<pre><code># 设置环境变量
+$env:ANTHROPIC_AUTH_TOKEN = "sk-your-taiji-token"
+$env:ANTHROPIC_BASE_URL = "https://bob-api.com/"
+$env:CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"
+
+# 启动 Claude Code
+claude</code></pre>
+        </div>
+        <div class="tab-pane" data-tab-group="taiji" data-tab-name="taiji-bash">
+<pre><code>export ANTHROPIC_AUTH_TOKEN="sk-your-taiji-token"
+export ANTHROPIC_BASE_URL="https://bob-api.com/"
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1"
+
+# 启动 Claude Code
+claude</code></pre>
+        </div>
+      </div>
+
+      <!-- 本地代理服务器 -->
+      <h3 id="KeGxdO7kFouYnlxlL4JclAOtnuh" class="doc-heading level-3">
+        <span>本地代理服务器配置（LiteLLM 示例）</span>
+      </h3>
+      <section class="code-block">
+        <div class="code-toolbar">
+          <div class="code-dots">
+            <span class="code-dot dot-red"></span>
+            <span class="code-dot dot-yellow"></span>
+            <span class="code-dot dot-green"></span>
+            <span class="code-language">YAML</span>
+          </div>
+          <button class="copy-code" type="button" aria-label="复制代码">
+            <svg viewBox="0 0 20 20"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制代码</span>
+          </button>
+        </div>
+<pre><code>model_list:
+  - model_name: claude-opus-4-5
+    litellm_params:
+      model: claude-opus-4-5-20251101
+      api_key: sk-your-taiji-token
+      api_base: https://bob-api.com/
+
+  - model_name: claude-sonnet
+    litellm_params:
+      model: claude-3-5-sonnet-20241022
+      api_key: sk-your-taiji-token
+      api_base: https://bob-api.com/</code></pre>
+      </section>
+
+      <div class="divider-block"></div>
+
+      <!-- 章节 5: FAQ 常见问题 -->
+      <h1 id="A8aBdZPPVofCa2xoi1wcO3r0nGh" class="doc-heading level-1">
+        <span>❓ 常见问题与排错指南 (FAQ)</span>
+      </h1>
+
+      <div class="callout-block callout-orange">
+        <span class="callout-emoji">🚧</span>
+        <div class="callout-content">
+          <strong>高频使用疑问与排错速查（点击题目可展开/折叠）</strong>
+        </div>
+      </div>
+
+      <!-- 手风琴交互式 FAQ 列表 -->
+      <div class="faq-accordion-group">
+        
+        <div class="faq-item open">
+          <div class="faq-header">
+            <div class="faq-header-left">
+              <span class="faq-tag">计费与倍率</span>
+              <span>有无倍率？充值比例是多少？</span>
+            </div>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="faq-body">
+            <p>充值倍率为 <strong>0.25 元 = 1 美金</strong>。所有模型计费与官方公开同步，绝不私加倍率，「使用日志」中可实时查看计费详情。</p>
+          </div>
+        </div>
+
+        <div class="faq-item open">
+          <div class="faq-header">
+            <div class="faq-header-left">
+              <span class="faq-tag">使用疑问</span>
+              <span>启动 Claude Code 无输入扣费或扣费过高？</span>
+            </div>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="faq-body">
+            <p>CC 官方默认启动会调用几次探针，本地输入 <code>/cost</code> 可以查看当前会话本地计费。建议 coding 一会儿后再查看计费，单次发 hello/你好容易产生误解。</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-header">
+            <div class="faq-header-left">
+              <span class="faq-tag">模型</span>
+              <span>模型保真吗？Thinking 模式如何切换？</span>
+            </div>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="faq-body">
+            <p>模型绝对保真保满血，与官方完全同步。终端中按 <code>Tab</code> 键即可切换思考模式（Thinking on）。</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-header">
+            <div class="faq-header-left">
+              <span class="faq-tag">错误排查</span>
+              <span>Q1: 认证失败 "Invalid API Key" 或 "Authentication Error"</span>
+            </div>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="faq-body">
+            <p>请检查复制的密钥是否包含多余空格，确保 <code>ANTHROPIC_BASE_URL</code> 正确设置为 <code>https://bob-api.com/</code>，或在官网重新生成新令牌。</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-header">
+            <div class="faq-header-left">
+              <span class="faq-tag">错误排查</span>
+              <span>Q2: 无法连接到 API 端点 / 连接超时</span>
+            </div>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="faq-body">
+            <p>可在终端运行 <code>ping bob-api.com</code> 或 <code>curl -I https://bob-api.com/</code> 测试网络连通性及 DNS 解析。</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-header">
+            <div class="faq-header-left">
+              <span class="faq-tag">错误排查</span>
+              <span>Q3: VS Code 扩展无法识别环境变量</span>
+            </div>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="faq-body">
+            <p>推荐直接在 VS Code <code>settings.json</code> 的 <code>claudeCode.environmentVariables</code> 中配置，无须依赖系统全局环境变量。</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-header">
+            <div class="faq-header-left">
+              <span class="faq-tag">权限</span>
+              <span>Q7: 权限错误 "allowDangerouslySkipPermissions"</span>
+            </div>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="faq-body">
+            <p>在 <code>.vscode/settings.json</code> 中设置 <code>"claudeCode.allowDangerouslySkipPermissions": true</code> 即可跳过繁琐的文件操作确认。</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="divider-block"></div>
+
+      <!-- 总结速查表 -->
+      <h2 id="MNTPdSJCOo7fJexIzY8cAmNPnVe" class="doc-heading level-2">
+        <span>🚀 总结速查表（快速上手）</span>
+      </h2>
+
+      <div class="code-tabs-container">
+        <div class="code-tabs-header">
+          <div class="code-tabs-nav">
+            <button class="code-tab-btn active" data-tab-group="quickstart" data-tab-target="qs-win">Windows 快速开始 (3步)</button>
+            <button class="code-tab-btn" data-tab-group="quickstart" data-tab-target="qs-nix">Linux / macOS 快速开始 (3步)</button>
+            <button class="code-tab-btn" data-tab-group="quickstart" data-tab-target="qs-vsc">VS Code 快速开始 (2步)</button>
+          </div>
+          <button class="copy-code" type="button" aria-label="复制代码">
+            <svg viewBox="0 0 20 20"><path d="M6 6V3.8C6 2.8 6.8 2 7.8 2h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H14v2.2c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V7.8C2 6.8 2.8 6 3.8 6H6zm2 0h4.2c1 0 1.8.8 1.8 1.8V12h2V4H8v2zm4 2H4v8h8V8z"/></svg>
+            <span>复制代码</span>
+          </button>
+        </div>
+        <div class="tab-pane active" data-tab-group="quickstart" data-tab-name="qs-win">
+<pre><code># 1️⃣ 设置永久环境变量：Win + R → sysdm.cpl → 高级 → 环境变量：
+# ANTHROPIC_AUTH_TOKEN = sk-xxxx-taiji
+# ANTHROPIC_BASE_URL = https://bob-api.com/
+# CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = 1
+
+# 2️⃣ 重启终端或电脑
+
+# 3️⃣ 启动 Claude Code
+claude</code></pre>
+        </div>
+        <div class="tab-pane" data-tab-group="quickstart" data-tab-name="qs-nix">
+<pre><code># 1️⃣ 添加到 shell 配置文件
+echo 'export ANTHROPIC_AUTH_TOKEN="sk-xxxx-taiji"' >> ~/.bashrc
+echo 'export ANTHROPIC_BASE_URL="https://bob-api.com/"' >> ~/.bashrc
+echo 'export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1"' >> ~/.bashrc
+
+# 2️⃣ 加载配置
+source ~/.bashrc
+
+# 3️⃣ 启动 Claude Code
+claude</code></pre>
+        </div>
+        <div class="tab-pane" data-tab-group="quickstart" data-tab-name="qs-vsc">
+<pre><code>1️⃣ Ctrl+, → 搜索 "claudeCode.environmentVariables" 填入变量：
+   - ANTHROPIC_AUTH_TOKEN: sk-xxxx-taiji
+   - ANTHROPIC_BASE_URL: https://bob-api.com/
+   - CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: 1
+
+2️⃣ 点击左侧活动栏的 Spark 图标 (⚡) 启动 Claude Code</code></pre>
+        </div>
+      </div>
+
+    </article>
+  </main>
+</div>
+
+<!-- 全局搜索浮层模态框 -->
+<div class="search-modal-backdrop" id="searchModalBackdrop">
+  <div class="search-modal">
+    <div class="search-input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" class="search-input" id="globalSearchInput" placeholder="输入关键字搜索教程、命令或 FAQ..." autocomplete="off">
+    </div>
+    <ul class="search-results-list" id="searchResultsList">
+      <!-- 搜索结果动态填充 -->
+    </ul>
+    <div class="search-modal-footer">
+      <span>支持上下键选择 · Enter 跳转</span>
+      <span>ESC 关闭</span>
+    </div>
+  </div>
+</div>
+
+<!-- 吐司消息 (Toast) -->
+<div class="toast-container" id="toast">
+  <svg class="toast-icon" viewBox="0 0 20 20" fill="currentColor">
+    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+  </svg>
+  <span id="toastMessage">已复制到剪贴板</span>
+</div>
+
+<!-- 浮动控制坞 -->
+<div class="floating-tools">
+  <button class="float-btn" id="backToTopBtn" aria-label="回到顶部" title="回到顶部">
+    <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+  </button>
+</div>
+
+<script>
+// 显示轻量级吐司提醒
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  const toastMsg = document.getElementById("toastMessage");
+  toastMsg.textContent = msg;
+  toast.classList.add("active");
+  setTimeout(() => {
+    toast.classList.remove("active");
+  }, 2000);
+}
+
+// 顶部阅读进度条
+window.addEventListener("scroll", () => {
+  const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+  const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const scrolled = (winScroll / height) * 100;
+  document.getElementById("readingProgressBar").style.width = scrolled + "%";
+}, { passive: true });
+
+// 一键复制代码功能
+document.querySelectorAll(".copy-code").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const parentBlock = btn.closest(".code-block") || btn.closest(".code-tabs-container");
+    let codeElement = parentBlock.querySelector(".tab-pane.active code") || parentBlock.querySelector("code");
+    const code = codeElement ? codeElement.textContent : "";
+    const label = btn.querySelector("span");
+    const originalText = label.textContent;
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(code);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = code;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand("copy");
+        textArea.remove();
+      }
+      btn.classList.add("copied");
+      label.textContent = "已复制!";
+      showToast("✓ 代码已复制到剪贴板");
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        label.textContent = originalText;
+      }, 1800);
+    } catch (err) {
+      console.error("复制失败:", err);
+    }
+  });
+});
+
+// 复制 Base URL
+const copyBaseUrlBtn = document.getElementById("copyBaseUrlBtn");
+if (copyBaseUrlBtn) {
+  copyBaseUrlBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText("https://bob-api.com/");
+      showToast("✓ Base_URL 已复制到剪贴板");
+    } catch(e) {
+      showToast("✓ https://bob-api.com/");
+    }
+  });
+}
+
+// 多系统代码 Tab 切换组件
+document.querySelectorAll(".code-tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const group = btn.getAttribute("data-tab-group");
+    const target = btn.getAttribute("data-tab-target");
+    const container = btn.closest(".code-tabs-container");
+
+    container.querySelectorAll(`.code-tab-btn[data-tab-group="${group}"]`).forEach(b => b.classList.remove("active"));
+    container.querySelectorAll(`.tab-pane[data-tab-group="${group}"]`).forEach(p => p.classList.remove("active"));
+
+    btn.classList.add("active");
+    const targetPane = container.querySelector(`.tab-pane[data-tab-name="${target}"]`);
+    if (targetPane) targetPane.classList.add("active");
+  });
+});
+
+// FAQ 手风琴展开与折叠
+document.querySelectorAll(".faq-header").forEach(header => {
+  header.addEventListener("click", () => {
+    const item = header.closest(".faq-item");
+    item.classList.toggle("open");
+  });
+});
+
+// 侧边栏折叠与移动端抽屉控制
+const layoutContainer = document.getElementById("layoutContainer");
+const sidebarToggleBtn = document.getElementById("sidebarToggleBtn");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+sidebarToggleBtn.addEventListener("click", () => {
+  if (window.innerWidth <= 1024) {
+    layoutContainer.classList.toggle("sidebar-open");
+  } else {
+    layoutContainer.classList.toggle("sidebar-collapsed");
+  }
+});
+
+sidebarOverlay.addEventListener("click", () => {
+  layoutContainer.classList.remove("sidebar-open");
+});
+
+document.querySelectorAll(".toc-link").forEach(link => {
+  link.addEventListener("click", () => {
+    if (window.innerWidth <= 1024) {
+      layoutContainer.classList.remove("sidebar-open");
+    }
+  });
+});
+
+// 目录滚动高亮 (ScrollSpy)
+const headings = Array.from(document.querySelectorAll(".doc-heading[id]"));
+const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+
+function updateActiveToc() {
+  const scrollPosition = window.scrollY + 120;
+  let activeId = "";
+
+  for (let i = headings.length - 1; i >= 0; i--) {
+    const heading = headings[i];
+    if (heading.offsetTop <= scrollPosition) {
+      activeId = heading.id;
+      break;
+    }
+  }
+
+  tocLinks.forEach(link => {
+    if (link.getAttribute("href") === `#${activeId}`) {
+      link.classList.add("active");
+    } else {
+      link.classList.remove("active");
+    }
+  });
+}
+
+window.addEventListener("scroll", updateActiveToc, { passive: true });
+updateActiveToc();
+
+// 回到顶部按钮逻辑
+const backToTopBtn = document.getElementById("backToTopBtn");
+window.addEventListener("scroll", () => {
+  if (window.scrollY > 300) {
+    backToTopBtn.classList.add("visible");
+  } else {
+    backToTopBtn.classList.remove("visible");
+  }
+}, { passive: true });
+
+backToTopBtn.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// 全局即时搜索功能 (Ctrl+K)
+const searchModalBackdrop = document.getElementById("searchModalBackdrop");
+const searchTriggerBtn = document.getElementById("searchTriggerBtn");
+const globalSearchInput = document.getElementById("globalSearchInput");
+const searchResultsList = document.getElementById("searchResultsList");
+
+// 构建可搜索索引
+const searchIndex = [];
+headings.forEach(h => {
+  searchIndex.push({
+    title: h.textContent.trim(),
+    id: h.id,
+    type: "章节标题"
+  });
+});
+document.querySelectorAll(".faq-item").forEach((faq, idx) => {
+  const title = faq.querySelector(".faq-header span:last-child").textContent.trim();
+  searchIndex.push({
+    title: title,
+    id: "A8aBdZPPVofCa2xoi1wcO3r0nGh",
+    type: "FAQ 常见问题"
+  });
+});
+
+function openSearchModal() {
+  searchModalBackdrop.classList.add("active");
+  globalSearchInput.value = "";
+  renderSearchResults("");
+  setTimeout(() => globalSearchInput.focus(), 50);
+}
+
+function closeSearchModal() {
+  searchModalBackdrop.classList.remove("active");
+}
+
+function renderSearchResults(query) {
+  searchResultsList.innerHTML = "";
+  const trimmed = query.trim().toLowerCase();
+  const filtered = trimmed === "" 
+    ? searchIndex.slice(0, 7) 
+    : searchIndex.filter(item => item.title.toLowerCase().includes(trimmed));
+
+  if (filtered.length === 0) {
+    searchResultsList.innerHTML = `<li style="padding:16px; text-align:center; color:var(--text-light); font-size:13px;">无匹配结果</li>`;
+    return;
+  }
+
+  filtered.forEach((item, index) => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <a href="#${item.id}" class="search-result-item ${index === 0 ? 'selected' : ''}">
+        <span class="search-result-title">${item.title}</span>
+        <span class="search-result-section">${item.type}</span>
+      </a>
+    `;
+    li.querySelector("a").addEventListener("click", () => {
+      closeSearchModal();
+    });
+    searchResultsList.appendChild(li);
+  });
+}
+
+searchTriggerBtn.addEventListener("click", openSearchModal);
+searchModalBackdrop.addEventListener("click", (e) => {
+  if (e.target === searchModalBackdrop) closeSearchModal();
+});
+
+globalSearchInput.addEventListener("input", (e) => {
+  renderSearchResults(e.target.value);
+});
+
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (searchModalBackdrop.classList.contains("active")) {
+      closeSearchModal();
+    } else {
+      openSearchModal();
+    }
+  } else if (e.key === "Escape" && searchModalBackdrop.classList.contains("active")) {
+    closeSearchModal();
+  }
+});
+</script>
+</body>
+</html>
